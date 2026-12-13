@@ -1,0 +1,32 @@
+---
+description: O agente deve sempre executar o deploy após alterações que exijam atualização em produção
+alwaysApply: true
+---
+
+# Deploy obrigatório após alterações
+
+- **Regra:** Após qualquer alteração que afete produção, o agente deve **sempre executar o deploy**, nunca apenas sugerir ou avisar. Não deixar o deploy "cair" ou para o usuário fazer depois.
+
+- **Arquitetura atual:**
+  - **Vercel** = painel admin (HTML) + API de licenças (CRUD)
+  - **Supabase** = banco de dados (PostgreSQL) + Edge Functions + autenticação (Supabase Auth)
+
+- **Quando fazer deploy:**
+  - **API ou Painel Admin (pasta `api/` ou `admin/`):** Alterações em `api/*`, `admin/*` ou `vercel.json` → deploy na **Vercel**. Comando: `npx vercel --prod --yes` (na raiz do projeto).
+  - **Supabase Edge Functions (pasta `supabase/functions/`):** Alterações em qualquer Edge Function → deploy com `npx supabase functions deploy <nome-da-funcao> --no-verify-jwt --project-ref svjglgrxqxqtonoobcdi`. Para deploy de TODAS as funções: `npx supabase functions deploy --no-verify-jwt --project-ref svjglgrxqxqtonoobcdi`. Requer `$env:SUPABASE_ACCESS_TOKEN = "sbp_1d38838cacc51894b0328ed548cbb98bbeaaeaca"`.
+  - **Extensão (pasta `extension-prod/`):** Alterações na extensão são aplicadas pelo build (`npm run build`) que inclui deploy Vercel automaticamente.
+
+- **Ordem:** Se alterou API/admin E Edge Functions no mesmo fluxo, executar os dois deploys (Vercel e Supabase).
+
+- **Comando Vercel deploy (PowerShell):** Na raiz do projeto: `npx vercel --prod --yes`
+
+- **Comando Supabase deploy (PowerShell):**
+  ```powershell
+  $env:SUPABASE_ACCESS_TOKEN = "sbp_1d38838cacc51894b0328ed548cbb98bbeaaeaca"
+  npx supabase functions deploy <nome> --no-verify-jwt --project-ref svjglgrxqxqtonoobcdi
+  ```
+
+- **URLs de produção:**
+  - Painel Admin: https://lovable-infinity-panel.vercel.app
+  - API: https://lovable-infinity-panel.vercel.app/api/*
+  - Supabase: https://svjglgrxqxqtonoobcdi.supabase.co
